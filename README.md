@@ -1,60 +1,53 @@
-# Week 11 — Explaining airline forecasts and evaluating bias
+# ADAN8888 Applied Analytics Project — Airline Passenger Demand Forecasting
 
-## Week 11 files
+This project uses BTS T-100 Domestic Segment records to forecast next-month passenger demand by carrier and directional route. The weekly reports document the progression from data preparation to retrospective model evaluation.
 
-- `Src/week11_src_forecast_explainability_and_bias_audit.py` and `Notebooks/week11/week11_notebook_forecast_explainability_and_bias_audit.ipynb`: audit code and source notebook for feature importance, five individual forecasts, subgroup errors, and model retraining.
-- `Notebooks/week11/Executed/week11_notebook_forecast_explainability_and_bias_audit.ipynb` and `Notebooks/week11/Executed/week11_notebook_forecast_explainability_and_bias_audit.pdf`: Executed notebook with saved cell outputs.
-- `Data/processed/week11/five_random_test_rows.csv`: the five sampled carrier–route–months used to explain individual predictions.
-- `Reports/week11/tables/` and `Reports/week11/figures/`: result tables and the validation feature-importance chart.
-- `Reports/week11/week11_report_forecast_explainability_and_bias_audit.docx` and `.pdf`: formatted written report.
-- `requirements_week11_additions.txt`: dependencies for reproducing the audit with Python 3.12.
+| Week | Report and reproduction steps | Executed notebook and PDF |
+| --- | --- | --- |
+| 1 | [Problem and dataset](Reports/week01/README.md) | [Saved outputs](Notebooks/week01/Executed/) |
+| 2 | [Dataset ingestion and exploration](Reports/week02/README.md) | [Saved outputs](Notebooks/week02/Executed/) |
+| 3 | [Exploratory analysis and chronological split](Reports/week03/README.md) | [Saved outputs](Notebooks/week03/Executed/) |
+| 4 | [Model-ready data](Reports/week04/README.md) | [Saved outputs](Notebooks/week04/Executed/) |
+| 5 | [Feature engineering and PCA](Reports/week05/README.md) | [Saved outputs](Notebooks/week05/Executed/) |
+| 6 | [Ridge regression](Reports/week06/README.md) | [Saved outputs](Notebooks/week06/Executed/) |
+| 7 | [Histogram gradient boosting](Reports/week07/README.md) | [Saved outputs](Notebooks/week07/Executed/) |
+| 8 | [Multilayer perceptron](Reports/week08/README.md) | [Saved outputs](Notebooks/week08/Executed/) |
+| 9 | [Model selection and final evaluation](Reports/week09/README.md) | [Saved outputs](Notebooks/week09/Executed/) |
+| 10 | [Demand-history refit](Reports/week10/README.md) | [Saved outputs](Notebooks/week10/Executed/) |
+| 11 | [Forecast explanations and bias audit](Reports/week11/README.md) | [Saved outputs](Notebooks/week11/Executed/) |
 
-## Modeling design and verified results
+Run the weekly PowerShell examples from the repository root. Each weekly README identifies the source notebook, Python dependencies, and expected outputs.
+___
 
-- **Benchmark.** The audit uses the Week 10 model, `MLP_B_temporal`, with 16 inputs. Each forecast estimates next-month passengers for one carrier and directed airport pair.
-- **Feature importance.** Shuffling the one-month passenger lag increased validation sample MAE by **2,238.98 passengers**, the largest increase for any single input.
-- **Five forecasts.** Changing the prior-year passenger count moved all five forecasts by at least 50 passengers and 10% of the original forecast. Only DEN–RSW and IAD–DCA moved closer to actual traffic.
-- **Route history.** Historical test observations missing prior-year history had lower mean absolute error (MAE) than observations with history (**556 vs. 831 passengers**). Their errors represented a larger share of actual traffic (**37.06% vs. 13.48%** volume-weighted absolute percentage error, or WAPE).
-- **Airport coverage.** In a separate comparison, test WAPE was **21.86%** at origins with less training coverage and **13.66%** at origins with more coverage.
-- **Refit decision.** Giving missing-history records more weight lowered historical test MAE but raised validation MAE. Retain the Week 10 benchmark.
+**Unit of analysis:** `UniqueCarrier × Origin × Dest × Year-Month` after filtering to service class `F` and aggregating aircraft-level records.
 
-| MAE in passengers | Training | Validation | Historical test |
-| --- | ---: | ---: | ---: |
-| Week 10 benchmark | 808.17 | 809.33 | 790.29 |
-| Reweighted model | 803.66 | 813.94 | 779.51 |
+**Target:** Passengers in month `t+1`.
 
-## Step-by-step VS Code / PowerShell workflow
+## GitHub Repository
 
-1. **Check prerequisites** from the repository root. The archive count should be 12 and both file checks should return `True`. The audit rebuilds the partitions using the earlier weekly source files.
+- GitHub profile: `Laoshi88`
+- Repository name: `ADAN8888-Airline-Demand-Forecasting`
+- Instructor collaborator: `savasnurtekin` (or `savasnu@bc.edu`)
 
-   ```powershell
-   (Get-ChildItem .\Data\raw\*all_carriers_*.zip -File).Count
-   Test-Path .\Models\week10\week10_selected_enhanced_mlp_bundle.joblib
-   Test-Path .\Reports\week10\tables\week10_train_validation_test_metrics.csv
-   ```
+## Repository Structure
 
-2. Execute the weekly notebook.
+The structure below follows the course's Git/GitHub instructions. The Cookiecutter `docs/` and `references/` folders are intentionally not used.
 
-   From the repository root, use the Python environment from previous weeks to execute the source notebook and save its output in `Notebooks/week11/Executed/`.
+- `Data/`: all project datasets
+  - `Data/raw/`: immutable BTS source downloads and source/download documentation
+  - `Data/processed/`: cleaned, filtered, aggregated, and later model-ready datasets
+- `Models/`: serialized model objects later in the semester
+- `Notebooks/`: Jupyter notebooks
+- `Reports/`: weekly written reports and supporting report artifacts
+- `Src/`: Python source code
+- `README.md`: project description and repository navigation
+- `requirements.txt`: Python dependencies required to run the project
 
-   ```powershell
-   $weekDir = ".\Notebooks\week11"
-   New-Item -ItemType Directory -Force "$weekDir\Executed" | Out-Null
-   python -m nbconvert --to notebook --execute --ExecutePreprocessor.timeout=-1 --output-dir "$weekDir\Executed" "$weekDir\week11_notebook_forecast_explainability_and_bias_audit.ipynb"
-   ```
+## File Naming Convention
 
-3. **Review the completed run.** Open `Reports/week11/week11_report_forecast_explainability_and_bias_audit.pdf` for the findings or `Notebooks/week11/Executed/week11_notebook_forecast_explainability_and_bias_audit.pdf` for the code and outputs. These commands display the six model comparisons and five forecast cases.
+Weekly artifacts follow the instructor's `week#_type_description` convention. Examples:
 
-   ```powershell
-   Import-Csv .\Reports\week11\tables\metrics.csv | Format-Table -AutoSize
-   Import-Csv .\Reports\week11\tables\cases.csv | Format-Table -AutoSize
-   ```
-
-## Interpretation safeguards
-
-- The historical test period was examined in earlier weeks. A later, unseen period is needed to evaluate future performance.
-- T-100 contains aggregate service records. The audit measures differences by route history and airport coverage. Estimating protected-class disparities would require demographic evidence.
-- Reweighting reduced overall historical test overprediction from **177.73 to 46.10 passengers**, while overprediction for missing-history observations rose from **164.61 to 184.87**. Review subgroup errors before using forecasts to justify service reductions.
-
-## Repository: 
-https://github.com/Laoshi88/ADAN8888-Airline-Demand-Forecasting
+- `week1_data_t100_domestic_segment_all_carriers_2015.zip`
+- `week1_notebook_environment_check.ipynb`
+- `week1_report_identify_problem_statement_and_dataset.pdf`
+- `week1_src_download_t100_domestic_segment.py`

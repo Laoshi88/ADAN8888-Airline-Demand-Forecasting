@@ -14,7 +14,7 @@ Develop the foundation for a supervised regression project that forecasts next-m
 - Repository name: `ADAN8888-Airline-Demand-Forecasting`
 - Instructor collaborator: `savasnurtekin` (or `savasnu@bc.edu`)
 
-## Course-Standard Repository Structure
+## Repository Structure
 
 The structure below follows the course's Git/GitHub instructions. The Cookiecutter `docs/` and `references/` folders are intentionally not used.
 
