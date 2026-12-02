@@ -5,7 +5,7 @@
 - `Src/week4_src_model_ready.py` and `Notebooks/week04/week4_notebook_model_ready.ipynb`: source code and notebook for preprocessing and feature quality checks.
 - `Notebooks/week04/Executed/week4_notebook_model_ready.ipynb` and `Notebooks/week04/Executed/week4_notebook_model_ready.pdf`: executed notebook and PDF with saved cell outputs.
 - `Reports/week04/tables/` and `Reports/week04/figures/`: result tables and figures for preprocessing and feature quality checks.
-- `Reports/week04/week4_report_prepare_model_ready_data.docx`: formatted written report.
+- `Reports/week04/week4_report_notebook_model_ready.docx` and `.pdf`: formatted written report.
 - `Data/processed/week4/`: processed data samples for the chronological partitions.
 - `requirements.txt`: project dependencies.
 

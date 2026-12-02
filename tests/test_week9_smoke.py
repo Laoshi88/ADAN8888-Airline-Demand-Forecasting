@@ -63,3 +63,38 @@ with tempfile.TemporaryDirectory() as temp:
     w9.write_report_values(root,selected,second)
     assert (root/'Reports/week09/week9_verified_results_for_report.md').exists()
 print('Week 9 synthetic smoke test PASSED: 9-model lock; validation gate; one test score; idempotence.')
+
+# Exercise the committed evaluation separately from the synthetic lifecycle.
+with tempfile.TemporaryDirectory() as temp:
+    root = Path(temp)
+    tables = Path('Reports/week09/tables')
+    lock = tables / 'week9_selection_lock.json'
+    summary = tables / 'week9_test_winner_summary.json'
+    inputs = [lock, summary, tables / 'week9_nine_model_comparison.csv',
+              w9.BASELINE_CSV, *w9.MODEL_CSVS.values()]
+    for relative in inputs:
+        (root / relative).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(PACKAGE / relative, root / relative)
+
+    def check_saved_evaluation():
+        selected = w9.select_and_lock(root)
+        assert selected.winner == 'MLP_B' and len(selected.ranking) == 9
+        assert w9.final_test_once(root, selected) == json.loads((PACKAGE / summary).read_text())
+        for record in (lock, summary):
+            assert (root / record).read_bytes() == (PACKAGE / record).read_bytes()
+
+    check_saved_evaluation()
+    scores = root / w9.MODEL_CSVS['MLP']
+    frame = pd.read_csv(scores)
+    frame.loc[frame.Model.eq('MLP_C'), 'Validation_MAE'] += 1e-9
+    frame.to_csv(scores, index=False)
+    check_saved_evaluation()
+    frame.loc[frame.Model.eq('MLP_C'), 'Validation_MAE'] += 0.001
+    frame.to_csv(scores, index=False)
+    try:
+        w9.select_and_lock(root)
+    except RuntimeError as error:
+        assert 'authenticated' in str(error)
+    else:
+        raise AssertionError('A changed validation score passed the historical lock.')
+print('Committed Week 9 evaluation passed the portability and score-drift checks.')

@@ -5,7 +5,7 @@
 - `Src/week3_src_eda_split.py` and `Notebooks/week03/week3_notebook_eda_split.ipynb`: source code and notebook for training-period exploration and chronological splitting.
 - `Notebooks/week03/Executed/week3_notebook_eda_split.ipynb` and `Notebooks/week03/Executed/week3_notebook_eda_split.pdf`: executed notebook and PDF with saved cell outputs.
 - `Reports/week03/tables/` and `Reports/week03/figures/`: result tables and figures for training-period exploration and chronological splitting.
-- `Reports/week03/week3_report_perform_exploratory_data_analysis.docx` and `.pdf`: formatted written report.
+- `Reports/week03/Week3_report_perform_exploratory_data_analysis.docx` and `.pdf`: formatted written report.
 - `requirements.txt`: project dependencies.
 
 ## Modeling design and verified results

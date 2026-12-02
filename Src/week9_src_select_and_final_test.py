@@ -58,9 +58,9 @@ def root_from(start: Path | None = None) -> Path:
     raise FileNotFoundError("Open the existing Git repo root containing Week 8 source and Notebooks.")
 
 
-def _hash(df: pd.DataFrame) -> str:
+def _hash(df: pd.DataFrame, line_ending: str = "\r\n") -> str:
     # All nine validation scores and labels, stable to source ordering.
-    data = df.sort_values("Model")[['Model', 'Validation_MAE', 'Validation_RMSE']].to_csv(index=False, float_format="%.10f")
+    data = df.sort_values("Model")[['Model', 'Validation_MAE', 'Validation_RMSE']].to_csv(index=False, float_format="%.10f", lineterminator=line_ending)
     return hashlib.sha256(data.encode('utf-8')).hexdigest()
 
 
@@ -182,8 +182,22 @@ def select_and_lock(root: Path) -> Selection:
     }
     if lock_path.exists():
         old = json.loads(lock_path.read_text(encoding='utf-8'))
-        if old['Winner'] != winner or old['ComparisonDigest'] != digest:
-            raise RuntimeError('Existing Week 9 selection lock conflicts with current prior-week results. Stop.')
+        if old['Winner'] != winner:
+            raise RuntimeError('Existing Week 9 winner conflicts with validation ranking.')
+        if old['ComparisonDigest'] not in (digest, _hash(comparison, "\n")):
+            # Only an authenticated original snapshot can establish rounding equivalence.
+            frozen = pd.read_csv(tables / 'week9_nine_model_comparison.csv', float_precision='round_trip')
+            keys = ['Validation_MAE', 'Validation_RMSE', 'ComplexityOrder', 'Model']
+            original_order = frozen.sort_values(keys, kind='mergesort').Model.tolist()
+            score_cols = ['Validation_MAE', 'Validation_RMSE']
+            same_scores = (original_order == ranking.Model.tolist() and
+                           np.allclose(frozen.sort_values('Model')[score_cols],
+                                       comparison.sort_values('Model')[score_cols], rtol=0, atol=1e-8))
+            if old['ComparisonDigest'] not in (_hash(frozen), _hash(frozen, "\n")) or not same_scores:
+                raise RuntimeError('Validation scores differ from the authenticated Week 9 snapshot.')
+            comparison = frozen
+            ranking = frozen.sort_values(keys, kind='mergesort').reset_index(drop=True)
+        lock = old
     else:
         lock_path.write_text(json.dumps(lock,indent=2),encoding='utf-8')
     comparison.to_csv(tables/'week9_nine_model_comparison.csv',index=False)

@@ -5,10 +5,9 @@
 - `Src/week5_src_features_dimensionality.py` and `Notebooks/week05/week5_notebook_features_dimensionality.ipynb`: source code and notebook for feature engineering and principal component analysis.
 - `Notebooks/week05/Executed/week5_notebook_features_dimensionality.ipynb` and `Notebooks/week05/Executed/week5_notebook_features_dimensionality.pdf`: executed notebook and PDF with saved cell outputs.
 - `Reports/week05/tables/` and `Reports/week05/figures/`: result tables and figures for feature engineering and principal component analysis.
-- `Reports/week05/week5_report_engineer_features_and_reduce_dimensionality.docx` and `.pdf`: formatted written report.
+- `Reports/week05/week5_report_engineer_features.docx` and `.pdf`: formatted written report.
 - `Data/processed/week5/`: processed data samples for the chronological partitions.
 - `requirements.txt`: project dependencies.
-- `Reports/week05/week5_submission_checklist.md`: final artifact checks.
 
 ## Modeling design and verified results
 
