@@ -20,7 +20,6 @@ import hashlib
 import importlib.util
 import json
 from pathlib import Path
-import platform
 import sys
 import warnings
 from typing import Any
@@ -66,10 +65,10 @@ RATIO_COLUMNS = ["LoadFactorClean", "ScheduleCompletionRate", "MonthlyLogChange"
 def load_source(path: Path, name: str):
     """Import existing project functions without running their main/report blocks."""
     if not path.is_file():
-        raise FileNotFoundError(f"Required earlier-week source is missing: {path}")
+        raise FileNotFoundError(f"Required earlier-week source is missing: {path.name}")
     spec = importlib.util.spec_from_file_location(name, path)
     if spec is None or spec.loader is None:
-        raise ImportError(f"Cannot import {path}")
+        raise ImportError(f"Cannot import {path.name}")
     module = importlib.util.module_from_spec(spec)
     sys.modules[name] = module  # Dataclasses in the earlier modules need this.
     spec.loader.exec_module(module)
@@ -78,7 +77,7 @@ def load_source(path: Path, name: str):
 
 def detect_project_root(start: Path | None = None) -> Path:
     """Accept an explicit root or locate the existing Src/Data repository."""
-    starts = [start] if start is not None else [Path.cwd(), Path(__file__).parent]
+    starts = [start] if start is not None else [Path(__file__).parent]
     for initial in starts:
         for folder in (initial.resolve(), *initial.resolve().parents):
             if (folder / "Src" / "week5_src_features_dimensionality.py").is_file() and (folder / "Data" / "raw").is_dir():
@@ -379,7 +378,7 @@ def stages_of_features(all_names: list[str]) -> dict[str, list[str]]:
 def _reference_manifest(root: Path) -> dict:
     manifest_path = root / "Models" / "week9" / "week9_final_model_manifest.json"
     if not manifest_path.exists():
-        raise FileNotFoundError(f"Missing Week 9 final-model manifest: {manifest_path}. Copy the verified Week 9 manifest into Models/week9/.")
+        raise FileNotFoundError(f"Missing Week 9 final-model manifest: {manifest_path.name}. Copy the verified Week 9 manifest into Models/week9/.")
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     if manifest.get("SelectedModel") != "MLP_B" or not manifest.get("ValidationConsistencyCheckPassed"):
         raise RuntimeError("Week 9 manifest must verify MLP_B and validation compatibility")
@@ -393,7 +392,7 @@ def _reference_manifest(root: Path) -> dict:
 def load_locked_baseline(root: Path, manifest: dict, week8) -> Any:
     filename = root / manifest["SelectedModelArtifact"]
     if not filename.is_file():
-        raise FileNotFoundError(f"Saved Week 9-selected MLP_B model is missing: {filename}. Do not replace it with a freshly fitted baseline.")
+        raise FileNotFoundError(f"Saved Week 9-selected MLP_B model is missing: {filename.name}. Do not replace it with a freshly fitted baseline.")
     # Joblib is trusted only for project artifacts created locally by the user.
     if manifest.get("FrozenModelSha256"):
         digest = hashlib.sha256(filename.read_bytes()).hexdigest()
@@ -473,8 +472,8 @@ def run_week10(root: Path, save_full_data: bool = False, threads: int = 4) -> pd
     """
     root = root.resolve()
     report_dir = root / "Reports" / "week10"
-    tables = report_dir / "week10_tables"
-    figures = report_dir / "week10_figures"
+    tables = report_dir / "tables"
+    figures = report_dir / "figures"
     model_dir = root / "Models" / "week10"
     data_dir = root / "Data" / "processed" / "week10"
     for folder in (tables, figures, model_dir, data_dir):
@@ -497,7 +496,7 @@ def run_week10(root: Path, save_full_data: bool = False, threads: int = 4) -> pd
     week5 = load_source(root / "Src" / "week5_src_features_dimensionality.py", "week10_prior_week5")
     week8 = load_source(root / "Src" / "week8_src_mlp_neural_network.py", "week10_prior_week8")
     prev = _reference_manifest(root)
-    lock9 = root / "Reports" / "week9" / "week9_tables" / "week9_selection_lock.json"
+    lock9 = root / "Reports" / "week09" / "tables" / "week9_selection_lock.json"
     if not lock9.exists() or json.loads(lock9.read_text(encoding="utf-8")).get("Winner") != "MLP_B":
         raise RuntimeError("Missing or inconsistent Week 9 model-selection lock")
     baseline = load_locked_baseline(root, prev, week8)
@@ -721,4 +720,6 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    from notebook_diagnostics import use_portable_warnings
+    use_portable_warnings()
     main()

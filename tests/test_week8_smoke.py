@@ -24,8 +24,8 @@ assert list(result.comparison.TrainableParameters)==sorted(result.comparison.Tra
 with tempfile.TemporaryDirectory() as path:
     root=Path(path)
     mod.save_results(result,root)
-    tables=root/'Reports'/'week8'/'week8_tables'
-    assert len(list((root/'Reports'/'week8'/'week8_figures').glob('*.png')))==5
+    tables=root/'Reports'/'week08'/'tables'
+    assert len(list((root/'Reports'/'week08'/'figures').glob('*.png')))==5
     assert len(pd.read_csv(tables/'week8_three_model_comparison.csv'))==3
     import json
     d=json.loads((tables/'week8_winner_summary.json').read_text())

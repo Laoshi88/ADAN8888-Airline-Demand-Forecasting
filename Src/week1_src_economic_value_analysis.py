@@ -9,12 +9,12 @@ From The Project Root:
 
 Inputs
 ------
-reports/week1_report_economic_value_assumptions.csv
+Reports/week01/tables/week1_report_economic_value_assumptions.csv
 
 Outputs
 -------
-reports/week1_report_economic_value_results.csv
-reports/week1_report_figures/week1_report_economic_value_sensitivity.png
+Reports/week01/tables/week1_report_economic_value_results.csv
+Reports/week01/figures/week1_report_economic_value_sensitivity.png
 """
 
 from __future__ import annotations
@@ -26,10 +26,10 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 
-DEFAULT_ASSUMPTIONS = Path("reports/week1_report_economic_value_assumptions.csv")
-DEFAULT_RESULTS = Path("reports/week1_report_economic_value_results.csv")
+DEFAULT_ASSUMPTIONS = Path("Reports/week01/tables/week1_report_economic_value_assumptions.csv")
+DEFAULT_RESULTS = Path("Reports/week01/tables/week1_report_economic_value_results.csv")
 DEFAULT_FIGURE = Path(
-    "reports/week1_report_figures/week1_report_economic_value_sensitivity.png"
+    "Reports/week01/figures/week1_report_economic_value_sensitivity.png"
 )
 
 REQUIRED_COLUMNS = {
@@ -115,19 +115,19 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--assumptions",
         type=Path,
-        default=DEFAULT_ASSUMPTIONS,
+        default=Path(__file__).resolve().parents[1] / DEFAULT_ASSUMPTIONS,
         help=f"Assumptions CSV (default: {DEFAULT_ASSUMPTIONS})",
     )
     parser.add_argument(
         "--results",
         type=Path,
-        default=DEFAULT_RESULTS,
+        default=Path(__file__).resolve().parents[1] / DEFAULT_RESULTS,
         help=f"Detailed result CSV (default: {DEFAULT_RESULTS})",
     )
     parser.add_argument(
         "--figure",
         type=Path,
-        default=DEFAULT_FIGURE,
+        default=Path(__file__).resolve().parents[1] / DEFAULT_FIGURE,
         help=f"Sensitivity figure path (default: {DEFAULT_FIGURE})",
     )
     return parser.parse_args()
@@ -135,6 +135,8 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> None:
     args = parse_args()
+    for category in ("figures", "tables"):
+        (Path(__file__).resolve().parents[1] / "Reports" / "week01" / category).mkdir(parents=True, exist_ok=True)
 
     assumptions = pd.read_csv(args.assumptions)
     results = calculate_economic_value(assumptions)
@@ -157,9 +159,11 @@ def main() -> None:
         all_match = bool(results["annual_value_matches_report"].all())
         print(f"\nCalculated annual values match the report assumptions: {all_match}")
 
-    print(f"Results written to: {args.results}")
-    print(f"Figure written to:  {args.figure}")
+    print(f"Results written to: {args.results.name}")
+    print(f"Figure written to:  {args.figure.name}")
 
 
 if __name__ == "__main__":
+    from notebook_diagnostics import use_portable_warnings
+    use_portable_warnings()
     main()

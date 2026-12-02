@@ -10,11 +10,12 @@ import week5_src_features_dimensionality as w5
 import week10_src_data_enhancement_error_analysis_refit as w10
 
 FLAG = 'PassengerLag11Missing'
-ROOT = Path(__file__).resolve().parents[1]
+# This module lives in the repository-level Src directory.
+ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / 'Reports/week11/tables'
 DATA = ROOT / 'Data/processed/week11'
 BUNDLE = ROOT / 'Models/week10/week10_selected_enhanced_mlp_bundle.joblib'
-ARCHIVE = ROOT / 'Reports/week10/week10_tables/week10_train_validation_test_metrics.csv'
+ARCHIVE = ROOT / 'Reports/week10/tables/week10_train_validation_test_metrics.csv'
 LABEL = w10.TARGET
 
 
@@ -175,6 +176,8 @@ def airports(bundle, frames):
 
 
 def run():
+    for category in ("figures", "tables"):
+        (ROOT / "Reports" / "week11" / category).mkdir(parents=True, exist_ok=True)
     with threadpool_limits(limits=2):
         bundle = joblib.load(BUNDLE)
         frames = build_partitions(bundle)
@@ -185,4 +188,6 @@ def run():
 
 
 if __name__ == '__main__':
+    from notebook_diagnostics import use_portable_warnings
+    use_portable_warnings()
     run()

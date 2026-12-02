@@ -53,7 +53,7 @@ class Week7Results:
 
 
 def project_root(start: Path | None = None) -> Path:
-    start = (start or Path.cwd()).resolve()
+    start = (start or Path(__file__).resolve().parent).resolve()
     for folder in (start, *start.parents):
         if (folder / "Src" / "week6_src_ridge_models.py").is_file() and (folder / "Notebooks").is_dir():
             return folder
@@ -65,7 +65,7 @@ def load_training_and_validation(root: Path):
     path = root / "Src" / "week6_src_ridge_models.py"
     spec = importlib.util.spec_from_file_location("week7_prior_week6_source", path)
     if spec is None or spec.loader is None:
-        raise ImportError(f"Unable to load the Week 6 adapter: {path}")
+        raise ImportError(f"Unable to load the Week 6 adapter: {path.name}")
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module
     spec.loader.exec_module(module)
@@ -194,9 +194,9 @@ def _plots(result: Week7Results, target: Path) -> None:
 
 
 def save_week7(result: Week7Results, root: Path) -> None:
-    base = root / "Reports" / "week7"
-    tables = base / "week7_tables"
-    figures = base / "week7_figures"
+    base = root / "Reports" / "week07"
+    tables = base / "tables"
+    figures = base / "figures"
     models = root / "Models" / "week7"
     for folder in (tables, figures, models): folder.mkdir(parents=True, exist_ok=True)
     result.split_summary.to_csv(tables / "week7_split_summary.csv", index=False)
@@ -242,7 +242,7 @@ def save_week7(result: Week7Results, root: Path) -> None:
                      f"| {row.Training_MAE:,.2f} | {row.Validation_MAE:,.2f} "
                      f"| {row.Training_RMSE:,.2f} | {row.Validation_RMSE:,.2f} "
                      f"| {row.Training_R2:.4f} | {row.Validation_R2:.4f} |")
-    lines.append("\nSee `week7_figures/` for generated figures.\n")
+    lines.append("\nSee `figures/` for generated figures.\n")
     (base / "week7_verified_results_for_report.md").write_text("\n".join(lines), encoding="utf-8")
 
 
@@ -268,5 +268,7 @@ def print_summary(result: Week7Results) -> None:
 
 
 if __name__ == "__main__":
+    from notebook_diagnostics import use_portable_warnings
+    use_portable_warnings()
     print("Beginning Week 7 modeling execution...", flush=True)
     print_summary(run_week7())

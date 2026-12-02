@@ -148,11 +148,13 @@ def main() -> None:
     p.add_argument("--start-year", type=int, default=2015)
     p.add_argument("--end-year", type=int, default=None,
                    help="Default: latest year currently offered by BTS")
-    p.add_argument("--out", default="data/raw")
+    p.add_argument("--out", default=Path(__file__).resolve().parents[1] / "Data" / "raw")
     p.add_argument("--delay", type=float, default=1.0,
                    help="Seconds between annual requests (default 1.0)")
     p.add_argument("--timeout", type=int, default=600)
     args = p.parse_args()
+    for category in ("figures", "tables"):
+        (Path(__file__).resolve().parents[1] / "Reports" / "week01" / category).mkdir(parents=True, exist_ok=True)
 
     out_dir = Path(args.out)
 
@@ -168,7 +170,6 @@ def main() -> None:
     print("BTS table: T-100 Domestic Segment (All Carriers)")
     print(f"Years requested: {args.start_year}-{end_year}")
     print(f"Latest year offered by BTS: {latest}")
-    print(f"Output directory: {out_dir.resolve()}")
 
     rows: list[dict[str, str]] = []
     for year in range(args.start_year, end_year + 1):
@@ -189,9 +190,11 @@ def main() -> None:
             time.sleep(max(0.0, args.delay))
 
     manifest = write_manifest(rows, out_dir)
-    print(f"\nDone. Manifest written to: {manifest}")
+    print(f"\nDone. Manifest written to: {manifest.name}")
     print("Keep the ZIP files unchanged in data/raw; clean/aggregate later into data/processed.")
 
 
 if __name__ == "__main__":
+    from notebook_diagnostics import use_portable_warnings
+    use_portable_warnings()
     main()

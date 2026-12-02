@@ -47,7 +47,7 @@ class Week6Results:
 
 
 def detect_project_root(start: Path | None = None) -> Path:
-    start = (start or Path.cwd()).resolve()
+    start = (start or Path(__file__).resolve().parent).resolve()
     for p in (start, *start.parents):
         if all((p / f).exists() for f in ["Src", "Notebooks", "Data"]):
             return p
@@ -56,10 +56,10 @@ def detect_project_root(start: Path | None = None) -> Path:
 
 def _import_file(path: Path, module_name: str):
     if not path.exists():
-        raise FileNotFoundError(f"Required earlier-week code not found: {path}")
+        raise FileNotFoundError(f"Required earlier-week code not found: {path.name}")
     spec = importlib.util.spec_from_file_location(module_name, path)
     if spec is None or spec.loader is None:
-        raise ImportError(f"Failed to load {path}")
+        raise ImportError(f"Failed to load {path.name}")
     module = importlib.util.module_from_spec(spec)
     sys.modules[module_name] = module
     spec.loader.exec_module(module)
@@ -158,9 +158,9 @@ def train_and_compare(
 
 
 def save_outputs(results: Week6Results, root: Path) -> None:
-    reports = root / "Reports" / "week6"
-    tables = reports / "week6_tables"
-    figures = reports / "week6_figures"
+    reports = root / "Reports" / "week06"
+    tables = reports / "tables"
+    figures = reports / "figures"
     model_dir = root / "Models" / "week6"
     for p in (tables, figures, model_dir):
         p.mkdir(parents=True, exist_ok=True)
@@ -239,7 +239,7 @@ def save_outputs(results: Week6Results, root: Path) -> None:
     ]
     for _, row in results.metrics_table.iterrows():
         insert_lines.append(f"| {row.Model} | {row.Alpha:,.0f} | {row.Training_MAE:,.2f} | {row.Validation_MAE:,.2f} | {row.Training_RMSE:,.2f} | {row.Validation_RMSE:,.2f} | {row.Training_R2:.4f} | {row.Validation_R2:.4f} |")
-    insert_lines += ["", "Figures saved under Reports/week6/week6_figures/.",
+    insert_lines += ["", "Figures saved under Reports/week06/figures/.",
                      "The test partition was NOT evaluated, and must not be used to choose the Week 6 winner."]
     (reports / "week6_verified_results_for_report.md").write_text("\n".join(insert_lines)+"\n", encoding="utf-8")
 
@@ -266,4 +266,6 @@ def print_summary(results: Week6Results) -> None:
 
 
 if __name__ == "__main__":
+    from notebook_diagnostics import use_portable_warnings
+    use_portable_warnings()
     print_summary(run_week6())

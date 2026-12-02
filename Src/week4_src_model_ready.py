@@ -120,7 +120,7 @@ class Week4Results:
 
 def detect_project_root(start: Path | None = None) -> Path:
     """Locate project root from repository root or a child folder."""
-    start = (start or Path.cwd()).resolve()
+    start = (start or Path(__file__).resolve().parent).resolve()
     for path in [start, *start.parents]:
         if (path / "Data").exists() and (path / "Src").exists() and (path / "Notebooks").exists():
             return path
@@ -132,7 +132,7 @@ def detect_project_root(start: Path | None = None) -> Path:
 def _load_module(module_path: Path, module_name: str):
     spec = importlib.util.spec_from_file_location(module_name, module_path)
     if spec is None or spec.loader is None:
-        raise ImportError(f"Could not import module from {module_path}")
+        raise ImportError(f"Could not import module from {module_path.name}")
     module = importlib.util.module_from_spec(spec)
     sys.modules[module_name] = module
     spec.loader.exec_module(module)
@@ -146,7 +146,7 @@ def rebuild_monthly_without_rewriting_prior_reports(
     """Rebuild Week 2 monthly table withou calling Week2 output writer."""
     week2_path = project_root / "Src" / "week2_src_t100_ingest_explore.py"
     if not week2_path.exists():
-        raise FileNotFoundError(f"Week 2 source file not found: {week2_path}")
+        raise FileNotFoundError(f"Week 2 source file not found: {week2_path.name}")
     week2 = _load_module(week2_path, "week2_ingestion_for_week4")
 
     archives = week2.discover_archives(project_root / "Data" / "raw")
@@ -193,7 +193,7 @@ def rebuild_week3_splits(
     """Reuse Week 3 target-eligibility and chronological split logic without rewriting Week 3 outputs."""
     week3_path = project_root / "Src" / "week3_src_eda_split.py"
     if not week3_path.exists():
-        raise FileNotFoundError(f"Week 3 source file not found: {week3_path}")
+        raise FileNotFoundError(f"Week 3 source file not found: {week3_path.name}")
     week3 = _load_module(week3_path, "week3_split_for_week4")
 
     model_data, _ = week3.prepare_model_data(monthly)
@@ -543,9 +543,9 @@ def save_outputs(
     sample_rows: int = 500,
 ) -> None:
     """SaveWeek 4 artifacts avoiding giant processed datasets in GitHub."""
-    week4_reports = project_root / "Reports" / "week4"
-    tables_dir = week4_reports / "week4_tables"
-    figures_dir = week4_reports / "week4_figures"
+    week4_reports = project_root / "Reports" / "week04"
+    tables_dir = week4_reports / "tables"
+    figures_dir = week4_reports / "figures"
     processed_dir = project_root / "Data" / "processed" / "week4"
 
     tables_dir.mkdir(parents=True, exist_ok=True)
@@ -592,7 +592,7 @@ def save_outputs(
         "Week 4 pipeline makes complete model-ready training, validation, and test frames in memory.\n"
         "To keep the GitHub repository compact, folder stores representative samples only.\n"
         "The full processed splits are deterministically reproducibl from Data/raw using\n"
-        "`Src/week4_src_model_ready.py` & the saved preprocessing metadata under Reports/week4/week4_tables/.\n"
+        "`Src/week4_src_model_ready.py` & the saved preprocessing metadata under Reports/week04/tables/.\n"
     )
     (processed_dir / "README.md").write_text(readme, encoding="utf-8")
 
@@ -649,7 +649,7 @@ def run_week4_from_splits(
             split_summary,
             missingness,
             unknown,
-            project_root / "Reports" / "week4" / "week4_figures",
+            project_root / "Reports" / "week04" / "figures",
         )
     return results
 
@@ -680,7 +680,7 @@ def run_week4(
         split_summary,
         results.missingness_before_after,
         results.unknown_category_audit,
-        root / "Reports" / "week4" / "week4_figures",
+        root / "Reports" / "week04" / "figures",
     )
     return results
 
@@ -692,10 +692,12 @@ def print_compact_summary(results: Week4Results) -> None:
     print(f"\nModel-ready feature count: {len(model_feature_columns(results.train_model_ready))}")
     print("\nQuality checks:")
     print(results.data_quality_checks.to_string(index=False))
-    print("\nWeek 4 outputs saved under Reports/week4 and Data/processed/week4.")
+    print("\nWeek 4 outputs saved under Reports/week04 and Data/processed/week4.")
     print("===== WEEK 4 END =====\n")
 
 
 if __name__ == "__main__":
+    from notebook_diagnostics import use_portable_warnings
+    use_portable_warnings()
     results = run_week4()
     print_compact_summary(results)

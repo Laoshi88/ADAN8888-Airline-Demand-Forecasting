@@ -53,7 +53,7 @@ class Week5Results:
 
 
 def detect_project_root(start: Path | None = None) -> Path:
-    start = (start or Path.cwd()).resolve()
+    start = (start or Path(__file__).resolve().parent).resolve()
     for folder in (start, *start.parents):
         if all((folder / child).is_dir() for child in ("Src", "Notebooks", "Data")):
             return folder
@@ -62,10 +62,10 @@ def detect_project_root(start: Path | None = None) -> Path:
 
 def _import_source(path: Path, name: str):
     if not path.is_file():
-        raise FileNotFoundError(f"Required earlier-week source file is missing: {path}")
+        raise FileNotFoundError(f"Required earlier-week source file is missing: {path.name}")
     spec = importlib.util.spec_from_file_location(name, path)
     if spec is None or spec.loader is None:
-        raise ImportError(f"Unable to import: {path}")
+        raise ImportError(f"Unable to import: {path.name}")
     module = importlib.util.module_from_spec(spec)
     sys.modules[name] = module  # enables dataclasses in imported source
     spec.loader.exec_module(module)
@@ -256,8 +256,8 @@ def fit_feature_reduction(
 
 
 def save_outputs(results: Week5Results, root: Path) -> None:
-    tables = root / "Reports" / "week5" / "week5_tables"
-    figures = root / "Reports" / "week5" / "week5_figures"
+    tables = root / "Reports" / "week05" / "tables"
+    figures = root / "Reports" / "week05" / "figures"
     samples = root / "Data" / "processed" / "week5"
     for folder in (tables, figures, samples):
         folder.mkdir(parents=True, exist_ok=True)
@@ -316,10 +316,12 @@ def print_summary(result: Week5Results) -> None:
     print(result.component_summary.to_string(index=False))
     print("\nSplit integrity and finite PCA values:")
     print(result.split_quality.to_string(index=False))
-    print("\nSaved artifacts under Reports/week5 and Data/processed/week5")
+    print("\nSaved artifacts under Reports/week05 and Data/processed/week5")
     print("All Week 5 checks passed.")
     print("===== WEEK 5 END =====")
 
 
 if __name__ == "__main__":
+    from notebook_diagnostics import use_portable_warnings
+    use_portable_warnings()
     print_summary(run_week5())

@@ -25,6 +25,9 @@ def module_from_path(name, path):
     spec.loader.exec_module(mod)
     return mod
 
+diagnostics = module_from_path("notebook_diagnostics", SRC.with_name("notebook_diagnostics.py"))
+diagnostics.use_portable_warnings()
+
 week10 = module_from_path('week10_smoke_src', SRC)
 week8 = module_from_path('week10_smoke_week8', WK8) if WK8.exists() else None
 if week8 is None:
@@ -96,7 +99,7 @@ wk5=FakeWeek5(monthly)
 
 with tempfile.TemporaryDirectory(prefix='adan_week10_synthetic_') as folder:
     root=Path(folder)
-    for sub in ['Data/raw','Src','Reports/week9/week9_tables','Models/week8','Models/week9']:
+    for sub in ['Data/raw','Src','Reports/week09/tables','Models/week8','Models/week9']:
         (root/sub).mkdir(parents=True,exist_ok=True)
     prepared=wk5.create_cross_field_features(monthly)
     split, summary=wk5.get_week3_splits(prepared,root)
@@ -121,7 +124,7 @@ with tempfile.TemporaryDirectory(prefix='adan_week10_synthetic_') as folder:
         'FinalTestMAE':oldtest['MAE'],'FinalTestRMSE':oldtest['RMSE'],'FinalTestR2':oldtest['R2'],
         'FrozenModelSha256':hashlib.sha256(saved.read_bytes()).hexdigest()}
     (root/'Models/week9/week9_final_model_manifest.json').write_text(json.dumps(manifest))
-    (root/'Reports/week9/week9_tables/week9_selection_lock.json').write_text(json.dumps({'Winner':'MLP_B'}))
+    (root/'Reports/week09/tables/week9_selection_lock.json').write_text(json.dumps({'Winner':'MLP_B'}))
     prev=week10.load_source
     week10.load_source=lambda f,name: wk5 if 'week5' in str(f) else week8
     try:
@@ -129,15 +132,15 @@ with tempfile.TemporaryDirectory(prefix='adan_week10_synthetic_') as folder:
         assert len(outcomes.query('Split == "Validation"'))==4
         assert len(outcomes.query('Split == "Training"'))==4
         assert len(outcomes.query('Split == "Test"'))==1
-        selection=json.loads((root/'Reports/week10/week10_tables/week10_selection_lock.json').read_text())
+        selection=json.loads((root/'Reports/week10/tables/week10_selection_lock.json').read_text())
         assert selection['Winner'] in (week10.BASELINE_NAME,*week10.STAGE_NAMES)
         assert selection['TestEvaluatedAtSelection'] is False
-        test=json.loads((root/'Reports/week10/week10_tables/week10_final_test_result.json').read_text())
+        test=json.loads((root/'Reports/week10/tables/week10_final_test_result.json').read_text())
         assert test['TestLabelsUsedForSelection'] is False
         assert test['Week9TestPreviouslyExamined'] is True
-        ablation=pd.read_csv(root/'Reports/week10/week10_tables/week10_incremental_ablation.csv')
+        ablation=pd.read_csv(root/'Reports/week10/tables/week10_incremental_ablation.csv')
         assert list(ablation.InputFeatures)==[2,16,30,38]
-        assert len(pd.read_csv(root/'Reports/week10/week10_tables/week10_three_data_improvements.csv'))==4
+        assert len(pd.read_csv(root/'Reports/week10/tables/week10_three_data_improvements.csv'))==4
         assert (root/'Models/week10/week10_final_model_manifest.json').is_file()
         # Completion cache must reuse results rather than evaluating test a second time.
         original_metrics=outcomes.copy()
