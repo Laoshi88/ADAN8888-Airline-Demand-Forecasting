@@ -1,12 +1,13 @@
 # Week 11 — Explaining airline forecasts and evaluating bias
 
-## What is included in the merge
+## Week 11 files
 
-- `Src/week11_scr_forecast_explainability_and_bias_audit.py` and `Notebooks/week11_notebook_forecast_explainability_and_bias_audit.ipynb` — audit code and executed notebook for feature importance, five individual forecasts, subgroup errors, and model retraining.
-- `Data/processed/week11/five_random_test_rows.csv` — the five sampled carrier–route–months used to explain individual predictions.
-- `Reports/week11/tables/` and `Reports/week11/figures/` — result tables and the validation feature-importance chart.
-- `Reports/week11/week11_report_forecast_explainability_and_bias_audit` — final report in Word and PDF, executed notebook PDF, discussion post, and reading notes.
-- `requirements_week11.txt` — dependencies for reproducing the audit with Python 3.12.
+- `Src/week11_src_forecast_explainability_and_bias_audit.py` and `Notebooks/week11/week11_notebook_forecast_explainability_and_bias_audit.ipynb`: audit code and source notebook for feature importance, five individual forecasts, subgroup errors, and model retraining.
+- `Notebooks/week11/Executed/week11_notebook_forecast_explainability_and_bias_audit.ipynb` and `Notebooks/week11/Executed/week11_notebook_forecast_explainability_and_bias_audit.pdf`: Executed notebook with saved cell outputs.
+- `Data/processed/week11/five_random_test_rows.csv`: the five sampled carrier–route–months used to explain individual predictions.
+- `Reports/week11/tables/` and `Reports/week11/figures/`: result tables and the validation feature-importance chart.
+- `Reports/week11/week11_report_forecast_explainability_and_bias_audit.docx` and `.pdf`: formatted written report.
+- `requirements_week11_additions.txt`: dependencies for reproducing the audit with Python 3.12.
 
 ## Modeling design and verified results
 
@@ -24,25 +25,29 @@
 
 ## Step-by-step VS Code / PowerShell workflow
 
-1. **Check prerequisites** from the repository root. The archive count should be 12 and both file checks should return `True`. The audit also uses the existing Week 2, 3, 5, and 10 source files.
+1. **Check prerequisites** from the repository root. The archive count should be 12 and both file checks should return `True`. The audit rebuilds the partitions using the earlier weekly source files.
 
    ```powershell
    (Get-ChildItem .\Data\raw\*all_carriers_*.zip -File).Count
    Test-Path .\Models\week10\week10_selected_enhanced_mlp_bundle.joblib
-   Test-Path .\Reports\week10\week10_tables\week10_train_validation_test_metrics.csv
+   Test-Path .\Reports\week10\tables\week10_train_validation_test_metrics.csv
    ```
 
-2. **Review the completed run.** Open `Reports/week11/week11_report_forecast_explainability_and_bias_audit.pdf` for the findings or `Reports/week11/week11_notebook_forecast_explainability_and_bias_audit.pdf` for the code and outputs. These commands display the six model comparisons and five forecast cases.
+2. Execute the weekly notebook.
+
+   From the repository root, use the Python environment from previous weeks to execute the source notebook and save its output in `Notebooks/week11/Executed/`.
+
+   ```powershell
+   $weekDir = ".\Notebooks\week11"
+   New-Item -ItemType Directory -Force "$weekDir\Executed" | Out-Null
+   python -m nbconvert --to notebook --execute --ExecutePreprocessor.timeout=-1 --output-dir "$weekDir\Executed" "$weekDir\week11_notebook_forecast_explainability_and_bias_audit.ipynb"
+   ```
+
+3. **Review the completed run.** Open `Reports/week11/week11_report_forecast_explainability_and_bias_audit.pdf` for the findings or `Notebooks/week11/Executed/week11_notebook_forecast_explainability_and_bias_audit.pdf` for the code and outputs. These commands display the six model comparisons and five forecast cases.
 
    ```powershell
    Import-Csv .\Reports\week11\tables\metrics.csv | Format-Table -AutoSize
    Import-Csv .\Reports\week11\tables\cases.csv | Format-Table -AutoSize
-   ```
-
-3. **Reproduce the audit if needed.** Open `Notebooks/week11_notebook_forecast_explainability_and_bias_audit.ipynb` in VS Code, select the Week 11 Python 3.12 kernel, and choose **Run All**. The final cell should print:
-
-   ```text
-   Audit complete. Full-partition baseline reconciled on every split.
    ```
 
 ## Interpretation safeguards
@@ -51,4 +56,5 @@
 - T-100 contains aggregate service records. The audit measures differences by route history and airport coverage. Estimating protected-class disparities would require demographic evidence.
 - Reweighting reduced overall historical test overprediction from **177.73 to 46.10 passengers**, while overprediction for missing-history observations rose from **164.61 to 184.87**. Review subgroup errors before using forecasts to justify service reductions.
 
-Repository: https://github.com/Laoshi88/ADAN8888-Airline-Demand-Forecasting
+## Repository: 
+https://github.com/Laoshi88/ADAN8888-Airline-Demand-Forecasting

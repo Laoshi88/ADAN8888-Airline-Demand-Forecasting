@@ -35,7 +35,7 @@
 
 2. Execute the weekly notebook.
 
-   From the repository root, use the course Python environment to execute the source notebook and save its output in `Notebooks/week11/Executed/`.
+   From the repository root, use the Python environment from previous weeks to execute the source notebook and save its output in `Notebooks/week11/Executed/`.
 
    ```powershell
    $weekDir = ".\Notebooks\week11"
@@ -43,7 +43,7 @@
    python -m nbconvert --to notebook --execute --ExecutePreprocessor.timeout=-1 --output-dir "$weekDir\Executed" "$weekDir\week11_notebook_forecast_explainability_and_bias_audit.ipynb"
    ```
 
-3. **Review the completed run.** Open `Reports/week11/week11_report_forecast_explainability_and_bias_audit.pdf` for the findings or `Reports/week11/week11_notebook_forecast_explainability_and_bias_audit.pdf` for the code and outputs. These commands display the six model comparisons and five forecast cases.
+3. **Review the completed run.** Open `Reports/week11/week11_report_forecast_explainability_and_bias_audit.pdf` for the findings or `Notebooks/week11/Executed/week11_notebook_forecast_explainability_and_bias_audit.pdf` for the code and outputs. These commands display the six model comparisons and five forecast cases.
 
    ```powershell
    Import-Csv .\Reports\week11\tables\metrics.csv | Format-Table -AutoSize

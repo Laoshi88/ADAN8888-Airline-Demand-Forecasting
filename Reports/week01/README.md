@@ -18,15 +18,15 @@ Develop the foundation for a supervised regression project that forecasts next-m
 
 The structure below follows the course's Git/GitHub instructions. The Cookiecutter `docs/` and `references/` folders are intentionally not used.
 
-- `Data/` — all project datasets
-  - `Data/raw/` — immutable BTS source downloads and source/download documentation
-  - `Data/processed/` — cleaned, filtered, aggregated, and later model-ready datasets
-- `Models/` — serialized model objects later in the semester
-- `Notebooks/` — Jupyter notebooks
-- `Reports/` — weekly written reports and supporting report artifacts
-- `Src/` — Python source code
-- `README.md` — project description and repository navigation
-- `requirements.txt` — Python dependencies required to run the project
+- `Data/`: all project datasets
+  - `Data/raw/`: immutable BTS source downloads and source/download documentation
+  - `Data/processed/`: cleaned, filtered, aggregated, and later model-ready datasets
+- `Models/`: serialized model objects later in the semester
+- `Notebooks/`: Jupyter notebooks
+- `Reports/`: weekly written reports and supporting report artifacts
+- `Src/`: Python source code
+- `README.md`: project description and repository navigation
+- `requirements.txt`: Python dependencies required to run the project
 
 ## File Naming Convention
 
@@ -39,19 +39,19 @@ Weekly artifacts follow the instructor's `week#_type_description` convention. Ex
 
 ## Week 1 Artifacts Included
 
-- `Reports/week1_report_identify_problem_statement_and_dataset.pdf` — submission-ready Week 1 written report
-- `Reports/week1_report_identify_problem_statement_and_dataset.docx` — editable report source
-- `Reports/week1_report_economic_value_assumptions.csv` — scenario assumptions used in the report
-- `Reports/week1_report_economic_value_results.csv` — reproducible economic-value analysis results
-- `Reports/week1_report_t100_selected_fields.md` — planned T-100 field reference
-- `Reports/week1_report_submission_checklist.md` — final Week 1 checklist
-- `Reports/week1_report_repository_setup_guide.md` — GitHub/course-structure setup guide
-- `Reports/week1_report_figures/week1_report_economic_value_sensitivity.png` — economic-value sensitivity visualization
-- `Notebooks/week1_notebook_environment_check.ipynb` — environment and repository validation notebook
-- `Src/week1_src_download_t100_domestic_segment.py` — reproducible BTS annual-data downloader
-- `Src/week1_src_economic_value_analysis.py` — reproducible Week 1 economic-value analysis
-- `Data/raw/week1_data_t100_download_instructions.md` — source and manual-download fallback instructions
-- `Data/raw/week1_data_t100_download_manifest.csv` — manifest of downloaded BTS T-100 source files
+- `Reports/week01/week1_report_identify_problem_statement_and_dataset.pdf`: submission-ready Week 1 written report
+- `Reports/week01/week1_report_identify_problem_statement_and_dataset.docx`: editable report source
+- `Reports/week01/tables/week1_report_economic_value_assumptions.csv`: scenario assumptions used in the report
+- `Reports/week01/tables/week1_report_economic_value_results.csv`: reproducible economic-value analysis results
+- `Reports/week01/week1_report_t100_selected_fields.md`: planned T-100 field reference
+- `Reports/week01/week1_report_submission_checklist.md`: final Week 1 checklist
+- `Reports/week01/week1_report_repository_setup_guide.md`: GitHub/course-structure setup guide
+- `Reports/week01/figures/week1_report_economic_value_sensitivity.png`: economic-value sensitivity visualization
+- `Notebooks/week01/week1_notebook_environment_check.ipynb`: environment and repository validation notebook (executed copies belong in `Notebooks/week01/Executed/`)
+- `Src/week1_src_download_t100_domestic_segment.py`: reproducible BTS annual-data downloader
+- `Src/week1_src_economic_value_analysis.py`: reproducible Week 1 economic-value analysis
+- `Data/raw/week1_data_t100_download_instructions.md`: source and manual-download fallback instructions
+- `Data/raw/week1_data_t100_download_manifest.csv`: manifest of downloaded BTS T-100 source files
 
 ## Week 1 Status
 
@@ -90,7 +90,7 @@ The Week 1 business case uses documented assumptions to estimate the potential e
 To reproduce the Week 1 calculations and sensitivity visualization, run:
 
 ```powershell
-python .\Src\week1_src_economic_value_analysis.py --assumptions .\Reports\week1_report_economic_value_assumptions.csv --results .\Reports\week1_report_economic_value_results.csv --figure .\Reports\week1_report_figures\week1_report_economic_value_sensitivity.png
+python .\Src\week1_src_economic_value_analysis.py --assumptions .\Reports\week01\tables\week1_report_economic_value_assumptions.csv --results .\Reports\week01\tables\week1_report_economic_value_results.csv --figure .\Reports\week01\figures\week1_report_economic_value_sensitivity.png
 ```
 
 The script regenerates the economic-value results and confirms consistency with the assumptions documented in the written report.
@@ -99,6 +99,6 @@ The script regenerates the economic-value results and confirms consistency with 
 
 The Week 1 assignment does not require a submitted modeling or empirical-analysis notebook/code output. Notebook and code-output deliverables begin in Week 2.
 
-The included `Notebooks/week1_notebook_environment_check.ipynb` is therefore used as a professional environment and repository validation check rather than as a Week 1 modeling analysis.
+The included `Notebooks/week01/week1_notebook_environment_check.ipynb` is therefore used as a professional environment and repository validation check rather than as a Week 1 modeling analysis.
 
 Empirical ingestion, exploration, preprocessing, and modeling of the BTS T-100 observations will begin in subsequent course weeks in accordance with the course schedule.
