@@ -51,7 +51,7 @@ The CSV supplied with this update transcribes the nine decimal places displayed 
 
 2. **Execute the weekly notebook.** To reproduce the run in VS Code, open the [source notebook](../../Notebooks/week12/week12_notebook_batch_deployment.ipynb), select the Week 11 kernel, and choose **Run All**. Use **Save As** to save the executed copy under `Notebooks/week12/Executed/` with the same filename. Export that copy to PDF alongside it. The package already includes the executed notebook and PDF for the submitted Windows run.
 
-   To run from PowerShell instead, activate same Python environment used in Week 11 in the terminal and use its registered Jupyter kernel. The following command uses the default Python 3 kernel; if Week 11 has a named kernel, add `--ExecutePreprocessor.kernel_name=YOUR_KERNEL_NAME`.
+   To run from PowerShell instead, activate the Week 11 Python environment in the terminal and use its registered Jupyter kernel. The following command uses the default Python 3 kernel; if Week 11 has a named kernel, add `--ExecutePreprocessor.kernel_name=YOUR_KERNEL_NAME`.
 
    ```powershell
    $weekDir = ".\Notebooks\week12"
