@@ -1,0 +1,39 @@
+{
+  "model": "MLP_B_temporal",
+  "source_sha256": "ad730e6241cb079ece28a3d3edbcbc73730c7250bc11d2669567f45bcc79f56b",
+  "pickle_sha256": "24fe62faef76a1f50cccb4ba6d8b8b16e70c7003bce0dd42b9d91bda5044c7c0",
+  "features": [
+    "PC1",
+    "PC2",
+    "PassengerLag1Log1p",
+    "PassengerLag1Missing",
+    "PassengerLag2Log1p",
+    "PassengerLag2Missing",
+    "PassengerLag11Log1p",
+    "PassengerLag11Missing",
+    "PassengerLag12Log1p",
+    "PassengerLag12Missing",
+    "PassengerRolling3MeanLog1p",
+    "PassengerRolling3MeanMissing",
+    "MonthlyLogChange",
+    "MonthlyLogChangeMissing",
+    "AnnualLogChange",
+    "AnnualLogChangeMissing"
+  ],
+  "environment": {
+    "OS": "Windows-10-10.0.19045-SP0",
+    "Python": "3.12.10",
+    "packages": {
+      "numpy": "2.3.5",
+      "pandas": "2.2.3",
+      "scipy": "1.18.0",
+      "scikit-learn": "1.9.0",
+      "joblib": "1.5.3",
+      "threadpoolctl": "3.6.0",
+      "nbformat": "5.10.4",
+      "nbconvert": "7.17.1",
+      "ipykernel": "6.31.0"
+    }
+  },
+  "protocol": 5
+}

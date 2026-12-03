@@ -15,6 +15,7 @@ This project uses BTS T-100 Domestic Segment records to forecast next-month pass
 | 9 | [Model selection and final evaluation](Reports/week09/README.md) | [Saved outputs](Notebooks/week09/Executed/) |
 | 10 | [Demand-history refit](Reports/week10/README.md) | [Saved outputs](Notebooks/week10/Executed/) |
 | 11 | [Forecast explanations and bias audit](Reports/week11/README.md) | [Saved outputs](Notebooks/week11/Executed/) |
+| 12 | [Batch deployment and monitoring](Reports/week12/README.md) | [Saved outputs](Notebooks/week12/Executed/) |
 
 Run the weekly PowerShell examples from the repository root. Each weekly README identifies the source notebook, Python dependencies, and expected outputs.
 ___

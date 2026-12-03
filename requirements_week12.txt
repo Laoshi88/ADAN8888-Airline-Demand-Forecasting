@@ -1,0 +1,10 @@
+# Python 3.12; validated on 3.12.16. See the manifest for build OS.
+numpy==2.3.5
+pandas==2.2.3
+scipy==1.17.0
+scikit-learn==1.9.0
+joblib==1.5.3
+threadpoolctl==3.6.0
+nbformat==5.11.1
+nbconvert==7.17.2
+ipykernel==7.4.0
