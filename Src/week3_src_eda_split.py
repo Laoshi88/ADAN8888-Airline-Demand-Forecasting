@@ -18,6 +18,7 @@ from dataclasses import dataclass
 from pathlib import Path
 import calendar
 import importlib.util
+import sys
 import json
 from typing import Any
 
@@ -70,7 +71,7 @@ class Week3Results:
 
 def detect_project_root(start: Path | None = None) -> Path:
     """Locate project root from repository root or a child folder."""
-    start = (start or Path.cwd()).resolve()
+    start = (start or Path(__file__).resolve().parent).resolve()
     for path in [start, *start.parents]:
         if (path / "Data").exists() and (path / "Src").exists() and (path / "Notebooks").exists():
             return path
@@ -85,14 +86,15 @@ def load_week2_monthly(project_root: Path) -> pd.DataFrame:
     module_path = project_root / "Src" / "week2_src_t100_ingest_explore.py"
     if not module_path.exists():
         raise FileNotFoundError(
-            f"Required Week 2 source file was not found: {module_path}."
+            f"Required Week 2 source file was not found: {module_path.name}."
         )
 
     spec = importlib.util.spec_from_file_location("week2_ingestion", module_path)
     if spec is None or spec.loader is None:
-        raise ImportError(f"Could not import Week 2 module from {module_path}")
+        raise ImportError(f"Could not import Week 2 module from {module_path.name}")
 
     module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
     spec.loader.exec_module(module)
     results = module.run_week2(project_root)
     monthly = results.monthly.copy()
@@ -724,9 +726,9 @@ def _records_for_json(df: pd.DataFrame) -> list[dict[str, Any]]:
 
 def save_outputs(results: Week3Results, project_root: Path) -> None:
     reports_dir = project_root / "Reports"
-    week3_reports_dir = reports_dir / "week3"
-    tables_dir = week3_reports_dir / "week3_tables"
-    figures_dir = week3_reports_dir / "week3_figures"
+    week3_reports_dir = reports_dir / "week03"
+    tables_dir = week3_reports_dir / "tables"
+    figures_dir = week3_reports_dir / "figures"
 
     week3_reports_dir.mkdir(parents=True, exist_ok=True)
     tables_dir.mkdir(parents=True, exist_ok=True)
@@ -823,10 +825,12 @@ def print_compact_summary(results: Week3Results) -> None:
     print(results.key_findings.to_string(index=False))
     print("\nTraining-only data issues:")
     print(results.data_issues.to_string(index=False))
-    print("\nWeek 3 outputs saved under Reports/week3/week3_tables and Reports/week3/week3_figures.")
+    print("\nWeek 3 outputs saved under Reports/week03/tables and Reports/week03/figures.")
     print("===== WEEK 3 END =====\n")
 
 
 if __name__ == "__main__":
+    from notebook_diagnostics import use_portable_warnings
+    use_portable_warnings()
     results = run_week3()
     print_compact_summary(results)

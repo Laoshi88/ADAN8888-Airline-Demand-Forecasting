@@ -33,11 +33,11 @@ WINNER_ARTIFACTS = {
 COUNT_EXPECTATIONS = {"Training": 1_062_603, "Validation": 239_395, "Test": 264_291}
 ORDER = ["Ridge_C", "Ridge_B", "Ridge_A", "HGB_A", "HGB_B", "HGB_C", "MLP_A", "MLP_B", "MLP_C"]
 REQUIRED_METRICS = [f"{s}_{m}" for s in ("Training", "Validation") for m in ("MAE", "RMSE", "R2")]
-BASELINE_CSV = "Reports/week9/week9_reference_metrics/week9_verified_prior_week6_to_week8_metrics.csv"
+BASELINE_CSV = "Reports/week09/tables/week9_verified_prior_week6_to_week8_metrics.csv"
 MODEL_CSVS = {
-    "Ridge": "Reports/week6/week6_tables/week6_models_metrics_comparison.csv",
-    "HGB": "Reports/week7/week7_tables/week7_three_model_comparison.csv",
-    "MLP": "Reports/week8/week8_tables/week8_three_model_comparison.csv",
+    "Ridge": "Reports/week06/tables/week6_models_metrics_comparison.csv",
+    "HGB": "Reports/week07/tables/week7_three_model_comparison.csv",
+    "MLP": "Reports/week08/tables/week8_three_model_comparison.csv",
 }
 
 
@@ -51,16 +51,16 @@ class Selection:
 
 
 def root_from(start: Path | None = None) -> Path:
-    here = (start or Path.cwd()).resolve()
+    here = (start or Path(__file__).resolve().parent).resolve()
     for p in (here, *here.parents):
         if (p / "Src" / "week8_src_mlp_neural_network.py").exists() and (p / "Notebooks").is_dir():
             return p
     raise FileNotFoundError("Open the existing Git repo root containing Week 8 source and Notebooks.")
 
 
-def _hash(df: pd.DataFrame) -> str:
+def _hash(df: pd.DataFrame, line_ending: str = "\r\n") -> str:
     # All nine validation scores and labels, stable to source ordering.
-    data = df.sort_values("Model")[['Model', 'Validation_MAE', 'Validation_RMSE']].to_csv(index=False, float_format="%.10f")
+    data = df.sort_values("Model")[['Model', 'Validation_MAE', 'Validation_RMSE']].to_csv(index=False, float_format="%.10f", lineterminator=line_ending)
     return hashlib.sha256(data.encode('utf-8')).hexdigest()
 
 
@@ -82,7 +82,7 @@ def load_prior_comparison(root: Path) -> tuple[pd.DataFrame, dict[str, str]]:
     """
     ref = root / BASELINE_CSV
     if not ref.exists():
-        raise FileNotFoundError(f"Missing included historical comparison reference: {ref}")
+        raise FileNotFoundError(f"Missing included historical comparison reference: {ref.name}")
     reference = pd.read_csv(ref)
     required = {'Model','Week','Family','Configuration',*REQUIRED_METRICS}
     if required.difference(reference.columns):
@@ -97,16 +97,16 @@ def load_prior_comparison(root: Path) -> tuple[pd.DataFrame, dict[str, str]]:
         if original_path.exists():
             original = pd.read_csv(original_path)
             if set(original.Model) != set(prior.Model) or len(original) != 3:
-                raise ValueError(f"Unexpected model labels/count in {original_path}")
+                raise ValueError(f"Unexpected model labels/count in {original_path.name}")
             if not set(REQUIRED_METRICS).issubset(original.columns):
-                raise ValueError(f"Missing train/validation metric columns in {original_path}")
+                raise ValueError(f"Missing train/validation metric columns in {original_path.name}")
             old = prior.set_index('Model')
             fresh = original.set_index('Model')
             # Detect stale or unrelated datasets; tolerate Week 6 PDF rounding.
             for key in ('Validation_MAE', 'Validation_RMSE'):
                 if not np.allclose(old.loc[fresh.index, key].to_numpy(dtype=float),
                                    fresh[key].to_numpy(dtype=float), rtol=0, atol=.06):
-                    raise ValueError(f"{original_path} disagrees with verified prior {key}; STOP before test.")
+                    raise ValueError(f"{original_path.name} disagrees with verified prior {key}; STOP before test.")
             for col in REQUIRED_METRICS:
                 old.loc[fresh.index,col] = fresh[col]
             prior = old.reset_index()
@@ -154,9 +154,10 @@ def _bias_variance_plot(comparison: pd.DataFrame, dest: Path) -> None:
 
 def select_and_lock(root: Path) -> Selection:
     """Choose from VALIDATION ONLY and write a persistent lock before touching test labels."""
-    out = root/'Reports'/'week9'
-    tables = out/'week9_tables'; figs = out/'week9_figures'
+    out = root/'Reports'/'week09'
+    tables = out/'tables'; figs = out/'figures'
     tables.mkdir(parents=True,exist_ok=True)
+    figs.mkdir(parents=True, exist_ok=True)
     comparison, sources = load_prior_comparison(root)
     ranking = comparison.sort_values(['Validation_MAE','Validation_RMSE','ComplexityOrder','Model'],kind='mergesort').reset_index(drop=True)
     winner = str(ranking.iloc[0].Model)
@@ -181,8 +182,22 @@ def select_and_lock(root: Path) -> Selection:
     }
     if lock_path.exists():
         old = json.loads(lock_path.read_text(encoding='utf-8'))
-        if old['Winner'] != winner or old['ComparisonDigest'] != digest:
-            raise RuntimeError('Existing Week 9 selection lock conflicts with current prior-week results. Stop.')
+        if old['Winner'] != winner:
+            raise RuntimeError('Existing Week 9 winner conflicts with validation ranking.')
+        if old['ComparisonDigest'] not in (digest, _hash(comparison, "\n")):
+            # Only an authenticated original snapshot can establish rounding equivalence.
+            frozen = pd.read_csv(tables / 'week9_nine_model_comparison.csv', float_precision='round_trip')
+            keys = ['Validation_MAE', 'Validation_RMSE', 'ComplexityOrder', 'Model']
+            original_order = frozen.sort_values(keys, kind='mergesort').Model.tolist()
+            score_cols = ['Validation_MAE', 'Validation_RMSE']
+            same_scores = (original_order == ranking.Model.tolist() and
+                           np.allclose(frozen.sort_values('Model')[score_cols],
+                                       comparison.sort_values('Model')[score_cols], rtol=0, atol=1e-8))
+            if old['ComparisonDigest'] not in (_hash(frozen), _hash(frozen, "\n")) or not same_scores:
+                raise RuntimeError('Validation scores differ from the authenticated Week 9 snapshot.')
+            comparison = frozen
+            ranking = frozen.sort_values(keys, kind='mergesort').reset_index(drop=True)
+        lock = old
     else:
         lock_path.write_text(json.dumps(lock,indent=2),encoding='utf-8')
     comparison.to_csv(tables/'week9_nine_model_comparison.csv',index=False)
@@ -193,10 +208,10 @@ def select_and_lock(root: Path) -> Selection:
 
 def _load_module(path: Path, name: str):
     if not path.is_file():
-        raise FileNotFoundError(f"Required prior-week source missing: {path}")
+        raise FileNotFoundError(f"Required prior-week source missing: {path.name}")
     spec = importlib.util.spec_from_file_location(name,path)
     if spec is None or spec.loader is None:
-        raise ImportError(f"Cannot import {path}")
+        raise ImportError(f"Cannot import {path.name}")
     module=importlib.util.module_from_spec(spec)
     sys.modules[spec.name]=module
     spec.loader.exec_module(module)
@@ -255,7 +270,7 @@ def _test_plots(test_y, test_pred, months, figures: Path) -> pd.DataFrame:
 
 def final_test_once(root: Path, selected: Selection) -> dict:
     """One post-selection test evaluation, with validation-reconstruction integrity gate."""
-    tables=root/'Reports'/'week9'/'week9_tables'
+    tables=root/'Reports'/'week09'/'tables'
     summary_path=tables/'week9_test_winner_summary.json'
     if summary_path.exists():
         existing=json.loads(summary_path.read_text(encoding='utf-8'))
@@ -268,7 +283,7 @@ def final_test_once(root: Path, selected: Selection) -> dict:
         raise RuntimeError('A previous final test evaluation began but did not finish. Reconcile this marker and saved outputs before retrying; do not silently rescore.')
     model_path = root / WINNER_ARTIFACTS[selected.winner]
     if not model_path.exists():
-        raise FileNotFoundError(f'Cannot evaluate test until the original fitted winner is available: {model_path}')
+        raise FileNotFoundError(f'Cannot evaluate test until the original fitted winner is available: {model_path.name}')
     model = joblib.load(model_path)  # Load only trusted artifacts you created in your repo.
     data, split_summary = _prepare_for_final_test(root)
     xval,yval,tval=data['Validation']
@@ -296,7 +311,7 @@ def final_test_once(root: Path, selected: Selection) -> dict:
         {'Partition':'Test','Rows':COUNT_EXPECTATIONS['Test'],**scores},
     ])
     metrics.to_csv(tables/'week9_winner_train_validation_test_metrics.csv',index=False)
-    monthly=_test_plots(y_test,test_pred,months,root/'Reports'/'week9'/'week9_figures')
+    monthly=_test_plots(y_test,test_pred,months,root/'Reports'/'week09'/'figures')
     monthly.to_csv(tables/'week9_test_monthly_mae.csv',index=False)
     record={
         'SelectedModel':selected.winner,
@@ -332,7 +347,7 @@ def final_test_once(root: Path, selected: Selection) -> dict:
 
 
 def write_report_values(root: Path, selection: Selection, test: dict | None):
-    out = root/'Reports'/'week9'
+    out = root/'Reports'/'week09'
     lines = [
         '# Week 9 verified values for the written report', '',
         'Source: Week 6–8 actual validation artifacts; Week 9 test is available only after running locally.',
@@ -374,6 +389,8 @@ def run_week9(root: Path | None = None, validation_only: bool = False):
 
 
 if __name__=='__main__':
+    from notebook_diagnostics import use_portable_warnings
+    use_portable_warnings()
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--validation-only',action='store_true',help='Audit nine validation scores WITHOUT accessing test.')
     args=parser.parse_args()

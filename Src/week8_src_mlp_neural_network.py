@@ -60,7 +60,7 @@ class Week8Results:
 
 
 def detect_project_root(start: Path | None = None) -> Path:
-    path = (start or Path.cwd()).resolve()
+    path = (start or Path(__file__).resolve().parent).resolve()
     for folder in (path, *path.parents):
         if (folder / 'Src' / 'week6_src_ridge_models.py').is_file() and (folder / 'Notebooks').is_dir():
             return folder
@@ -76,7 +76,7 @@ def load_full_training_validation(root: Path):
     file = root / 'Src' / 'week6_src_ridge_models.py'
     spec = importlib.util.spec_from_file_location('week8_prior_week6', file)
     if spec is None or spec.loader is None:
-        raise ImportError(f'Cannot load prior-week module: {file}')
+        raise ImportError(f'Cannot load prior-week module: {file.name}')
     mod = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = mod
     spec.loader.exec_module(mod)
@@ -205,7 +205,7 @@ def make_figures(result: Week8Results, dest: Path) -> pd.DataFrame:
 
 
 def save_results(result: Week8Results,root:Path)->None:
-    r=root/'Reports'/'week8'; t=r/'week8_tables';f=r/'week8_figures';m=root/'Models'/'week8'
+    r=root/'Reports'/'week08'; t=r/'tables';f=r/'figures';m=root/'Models'/'week8'
     for folder in (t,f,m):folder.mkdir(parents=True,exist_ok=True)
     result.split_summary.to_csv(t/'week8_split_summary.csv',index=False)
     result.comparison.to_csv(t/'week8_three_model_comparison.csv',index=False)
@@ -235,6 +235,10 @@ def save_results(result: Week8Results,root:Path)->None:
     (t/'week8_winner_summary.json').write_text(text,encoding='utf8')
     (m/'week8_model_manifest.json').write_text(text,encoding='utf8')
     path=m/'week8_selected_mlp_neural_network.joblib'
+    # Week 9 records the hash of the original Week 8 winner.
+    frozen_manifest = root / "Models/week9/week9_final_model_manifest.json"
+    if frozen_manifest.is_file():
+        path = m / "week8_rerun_selected_mlp_neural_network.joblib"
     joblib.dump(result.selected_model,path)
     check=joblib.load(path)
     if not np.allclose(check.predict(result.x_validation[:12]),result.selected_model.predict(result.x_validation[:12])):
@@ -247,7 +251,7 @@ def save_results(result: Week8Results,root:Path)->None:
     lines += ['',f"**Week 8 selected: {result.selected_name}**, validation MAE **{winner.Validation_MAE:,.2f} passengers**.",
               f"Week 7 HGB_C reference validation MAE: {WEEK7_VALIDATION_MAE_REFERENCE:,.2f} passengers.",
               '**Test partition evaluated: NO.**','']
-    lines.append("\nSee `week8_figures/` for generated figures.\n")
+    lines.append("\nSee `figures/` for generated figures.\n")
     (r/'week8_verified_results_for_report.md').write_text('\n'.join(lines),encoding='utf8')
 
 
@@ -268,5 +272,7 @@ def print_summary(result:Week8Results)->None:
     print('===== WEEK 8 END =====')
 
 if __name__=='__main__':
+    from notebook_diagnostics import use_portable_warnings
+    use_portable_warnings()
     print('===== WEEK 8 START =====',flush=True)
     print_summary(run_week8())

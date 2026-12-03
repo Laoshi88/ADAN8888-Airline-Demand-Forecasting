@@ -34,6 +34,6 @@ with tempfile.TemporaryDirectory() as td:
     root = Path(td)
     w7.save_week7(r,root)
     assert (root/'Models/week7/week7_selected_hist_gradient_boosting.joblib').exists()
-    assert len(list((root/'Reports/week7/week7_figures').glob('*.png'))) == 4
-    assert (root/'Reports/week7/week7_tables/week7_three_model_comparison.csv').exists()
+    assert len(list((root/'Reports/week07/figures').glob('*.png'))) == 4
+    assert (root/'Reports/week07/tables/week7_three_model_comparison.csv').exists()
 print('Week 7 smoke test passed (synthetic QA only — not actual BTS results).')

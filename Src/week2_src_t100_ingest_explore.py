@@ -133,7 +133,7 @@ def _norm(name: str) -> str:
 
 def detect_project_root(start: Path | None = None) -> Path:
     """Locate the repository root from the current directory or a notebook subfolder."""
-    start = (start or Path.cwd()).resolve()
+    start = (start or Path(__file__).resolve().parent).resolve()
     candidates = [start, *start.parents]
     for path in candidates:
         if (path / "Data").exists() and (path / "README.md").exists():
@@ -153,7 +153,7 @@ def discover_archives(raw_dir: Path) -> list[Path]:
     if not archives:
         archives = sorted(raw_dir.glob("*.zip"))
     if not archives:
-        raise FileNotFoundError(f"No ZIP archives found in {raw_dir}")
+        raise FileNotFoundError(f"No ZIP archives found in {raw_dir.name}")
     return archives
 
 
@@ -511,8 +511,8 @@ def build_results(monthly: pd.DataFrame, audit: dict[str, object], class_distrib
 
 def save_outputs(results: Week2Results, reports_dir: Path) -> None:
     """Persist report-ready tables and figures without modifying raw data."""
-    tables_dir = reports_dir / "tables_Week2"
-    figures_dir = reports_dir / "figures_Week2"
+    tables_dir = reports_dir / "week02" / "tables"
+    figures_dir = reports_dir / "week02" / "figures"
     tables_dir.mkdir(parents=True, exist_ok=True)
     figures_dir.mkdir(parents=True, exist_ok=True)
 
@@ -573,6 +573,8 @@ def run_week2(project_root: Path | None = None, chunksize: int = 200_000) -> Wee
 
 
 if __name__ == "__main__":
+    from notebook_diagnostics import use_portable_warnings
+    use_portable_warnings()
     root = detect_project_root()
     results = run_week2(root)
     print("Ingestion / exploration complete.")
