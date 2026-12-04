@@ -8,7 +8,7 @@
 - `Reports/week08/week8_report_third_modeling_approach.docx` and `.pdf`: formatted written report.
 - `Models/week8/`: selected model and model manifest.
 - `tests/test_week8_smoke.py`: synthetic smoke test for the weekly workflow.
-- `requirements.txt` and `requirements_week8_additions.txt`: project dependencies.
+- `requirements.txt` and `requirements_week08_additions.txt`: project dependencies.
 - `Reports/week08/week8_verified_results_for_report.md`: recorded results and supporting evidence.
 
 ## Modeling design and verified results
@@ -50,7 +50,7 @@
 
    ```powershell
    python -m pip install -r .\requirements.txt
-   python -m pip install -r .\requirements_week8_additions.txt
+   python -m pip install -r .\requirements_week08_additions.txt
    python -m pip check
    python -m py_compile .\Src\week8_src_mlp_neural_network.py
    ```

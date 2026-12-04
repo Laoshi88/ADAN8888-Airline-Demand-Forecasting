@@ -9,7 +9,7 @@
 - `Models/week9/`: selection manifest identifying the saved Week 8 estimator.
 - `Reports/week09/tables/week9_verified_prior_week6_to_week8_metrics.csv` and `Reports/week09/figures/reference/`: reference scores and figures from earlier validation runs.
 - `tests/test_week9_smoke.py`: synthetic smoke test for the weekly workflow.
-- `requirements.txt` and `requirements_week9_additions.txt`: project dependencies.
+- `requirements.txt` and `requirements_week09_additions.txt`: project dependencies.
 - `Reports/week09/tables/week9_selection_lock.json` and `Reports/week09/tables/week9_test_winner_summary.json`: frozen selection and saved final evaluation.
 - `Reports/week09/week9_verified_results_for_report.md`: recorded results and supporting evidence.
 
@@ -47,7 +47,7 @@
 
    ```powershell
    python -m pip install -r .\requirements.txt
-   python -m pip install -r .\requirements_week9_additions.txt
+   python -m pip install -r .\requirements_week09_additions.txt
    python -m pip check
    python -m py_compile .\Src\week9_src_select_and_final_test.py
    ```
