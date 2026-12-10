@@ -1,0 +1,13 @@
+# Use Python 3.12 and the existing Week 12 kernel.
+# The frozen estimator requires the exact scikit-learn export version.
+scikit-learn==1.9.0
+numpy==2.3.5
+pandas==2.2.3
+joblib==1.5.3
+threadpoolctl==3.6.0
+scipy>=1.17,<1.19
+matplotlib>=3.9,<4
+ipython>=8,<10
+ipykernel>=6.31,<8
+nbformat>=5.10,<6
+nbconvert>=7.17,<8
